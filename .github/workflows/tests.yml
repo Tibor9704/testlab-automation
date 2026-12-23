@@ -13,6 +13,10 @@ concurrency:
 jobs:
   run-tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     env:
       TESTLAB_URL: https://testlab-4ilj.onrender.com
 
