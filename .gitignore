@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Pytest / Tesztriportok / Playwright artifactok
+.pytest_cache/
+reports/
+test-results/
+playwright-report/
+.coverage
+htmlcov/
+
+# Környezeti változók 
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

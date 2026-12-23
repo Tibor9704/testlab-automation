@@ -1,0 +1,70 @@
+name: TestLab Automated Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: testlab-suite-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run-tests:
+    runs-on: ubuntu-latest
+    env:
+      TESTLAB_URL: https://testlab-4ilj.onrender.com
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . || pip install httpx playwright pytest pytest-html tenacity
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run non-serial API tests
+        run: |
+          pytest -m "not serial and not e2e" \
+            --junitxml=reports/api.xml \
+            --html=reports/api.html \
+            --self-contained-html
+
+      - name: Run serial API tests (reset / flaky)
+        run: |
+          pytest -m "serial" \
+            --junitxml=reports/serial.xml \
+            --html=reports/serial.html \
+            --self-contained-html
+
+      - name: Run Playwright E2E tests
+        run: |
+          pytest -m "e2e" \
+            --junitxml=reports/e2e.xml \
+            --html=reports/e2e.html \
+            --self-contained-html
+
+      - name: Publish test summary
+        if: always()
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: reports/*.xml
+
+      - name: Upload HTML reports and Playwright artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testlab-reports
+          path: |
+            reports/*.html
+            reports/artifacts/

@@ -1,0 +1,19 @@
+[project]
+name = "testlab-automation"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0",
+    "playwright>=1.49.0",
+    "pytest>=8.3.0",
+    "pytest-html>=4.1.0",
+    "tenacity>=9.0.0",
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html"
+markers = [
+    "serial: globális állapotot (reset/flaky) érintő tesztek",
+    "smoke: gyors életjel-ellenőrzés",
+    "e2e: böngészős Playwright tesztek",
+]
